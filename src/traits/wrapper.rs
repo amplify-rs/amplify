@@ -61,6 +61,36 @@ pub trait WrapperMut: Wrapper {
     fn as_inner_mut(&mut self) -> &mut Self::Inner;
 }
 
+impl<T, const LEN: usize, const REVERSE_STR: bool> Wrapper
+    for confined::Array<T, LEN, REVERSE_STR>
+{
+    type Inner = [T; LEN];
+
+    #[inline]
+    fn from_inner(inner: Self::Inner) -> Self {
+        Self::from_array(inner)
+    }
+
+    #[inline]
+    fn as_inner(&self) -> &Self::Inner {
+        self.as_array()
+    }
+
+    #[inline]
+    fn into_inner(self) -> Self::Inner {
+        self.into_array()
+    }
+}
+
+impl<T, const LEN: usize, const REVERSE_STR: bool> WrapperMut
+    for confined::Array<T, LEN, REVERSE_STR>
+{
+    #[inline]
+    fn as_inner_mut(&mut self) -> &mut Self::Inner {
+        self.as_array_mut()
+    }
+}
+
 #[cfg(test)]
 mod test {
     use super::*;

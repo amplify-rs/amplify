@@ -1,11 +1,23 @@
 name: Lints
 
 on:
+  push:
+    branches:
+      - master
+    tags:
+      - 'v[0-9]+.*'
   pull_request:
     branches:
       - master
       - develop
       - 'v[0-9]+.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
@@ -14,7 +26,7 @@ jobs:
   fmt:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: rustfmt
@@ -23,18 +35,20 @@ jobs:
   clippy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
-      - name: Formatting
-        run: cargo clippy --workspace --all-features --all-targets -- -D warnings
+      - name: Clippy
+        run: cargo clippy --workspace --locked --all-features --all-targets -- -D warnings
   doc:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: rust-docs
-      - name: Formatting
-        run: cargo +nightly doc --workspace --all-features
+      - name: Documentation
+        env:
+          RUSTDOCFLAGS: "--cfg docsrs -D warnings"
+        run: cargo +nightly doc --workspace --locked --all-features --no-deps

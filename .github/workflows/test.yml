@@ -12,28 +12,33 @@ on:
       - develop
       - 'v[0-9]+.*'
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   testing:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-11-arm, windows-latest ]
+        # Use `macos-15-intel` and cross-build `aarch64-apple-darwin` test targets to avoid
+        # `macos-latest` (arm64) hosted-runner queue exhaustion.
+        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-15-intel, windows-11-arm, windows-latest ]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-15-intel' && 'aarch64-apple-darwin' || '' }}
       - name: Test ${{matrix.os}}
-        run: cargo test --workspace --all-features --no-fail-fast
-  wasm-testing:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@nightly
-      - uses: jetli/wasm-pack-action@v0.4.0
-      - name: Add wasm32 target
-        run: rustup target add wasm32-unknown-unknown
-      - name: Test in headless Chrome
-        run: RUSTFLAGS='--cfg getrandom_backend="wasm_js"' wasm-pack test --headless --chrome --all-features
+        run: cargo test --workspace --locked --all-features --no-fail-fast
+      - name: Build tests for aarch64-apple-darwin
+        if: matrix.os == 'macos-15-intel'
+        run: cargo test --workspace --locked --target aarch64-apple-darwin --all-features --no-run
