@@ -97,7 +97,6 @@ fn io_module_retains_deque_traits_and_std_io_types() {
 
         let mut counter = WriteCounter::default();
         counter.write_all(b"abc").unwrap();
-        assert_eq!(counter.count, 3);
         assert_eq!(counter.count(), 3);
 
         let mut read_counter = ReadCounter::with(std::io::Cursor::new(b"abcd"));

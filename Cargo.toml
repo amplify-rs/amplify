@@ -19,9 +19,10 @@ exclude = [
 ]
 
 [dependencies]
-collections = { package = "collections-traits", version = "0.1.0", path = "../collections", default-features = false }
-confined = { version = "=0.5.0-beta.1", path = "../confined", default-features = false }
-amplify_io = { version = "0.1.0", path = "../amplify-io", optional = true, default-features = false }
+collections = { package = "collections-traits", version = "0.2.0", default-features = false }
+confined = { version = "=0.5.0-beta.2", default-features = false }
+confined_io = { version = "=0.5.0-beta.2", optional = true }
+amplify_io = { version = "0.1.0", optional = true, default-features = false }
 amplify_derive = { version = "4.0.1", optional = true }
 amplify_syn = { version = "2.0.1", optional = true }
 amplify_num = { version = "=0.6.0-beta.1", default-features = false }
@@ -55,7 +56,7 @@ std = [
     "amplify_num/std",
     "collections/std",
     "confined/std",
-    "confined/io",
+    "dep:confined_io",
     "serde?/std",
 ]
 rand = ["confined/rand"]

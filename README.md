@@ -16,8 +16,8 @@
 `amplify` is the facade and shared utility crate for the Rust Amplify family. It
 re-exports the family crates and keeps a small set of wrappers, derive targets,
 macros, and utilities used across them. It is not a zero-dependency crate: the
-facade depends on `collections-traits`, `amplify_num`, `amplify_io`, and
-`confined`.
+facade depends on `collections-traits`, `amplify_num`, `amplify_io`, `confined`,
+and `confined_io`.
 
 - Rust edition: 2021
 - Minimum supported Rust version: 1.100
@@ -31,16 +31,17 @@ facade depends on `collections-traits`, `amplify_num`, `amplify_io`, and
 | [`collections-traits`](https://crates.io/crates/collections-traits) | Generic collection traits and `ByteArray` / `FromSliceError` |
 | [`amplify_num`](https://crates.io/crates/amplify_num) | Bit-sized integers, big integers, and optional hexadecimal conversions |
 | [`amplify_io`](https://crates.io/crates/amplify_io) | Byte counters, stream splitting (`SplitIo`), `IoError`, `CursorDeque`, and deque traits |
-| [`confined`](https://crates.io/crates/confined) | Bounded collections, fixed-length `Array` / `Bytes*` wrappers, and confined streaming I/O |
+| [`confined`](https://crates.io/crates/confined) | Bounded collections and fixed-length `Array` / `Bytes*` wrappers |
+| [`confined_io`](https://crates.io/crates/confined_io) | Byte-confined streaming readers, writers, and bidirectional streams |
 | `amplify_derive` | Derives for wrappers, formatting, errors, and conversions |
 | `amplify_syn` | Helpers for procedural-macro authors |
 | `amplify` | Family facade and shared utilities |
 
 The facade re-exports `collections-traits` as `amplify::collections`,
 `amplify_num` as `amplify::num`, its hexadecimal module as `amplify::hex`,
-`confined` as `amplify::confined`, and combines `amplify_io` with `confined::io`
-under `amplify::io`. Family types therefore use the same underlying crate
-versions as the standalone dependencies.
+`confined` as `amplify::confined`, `confined_io` as `amplify::confined_io`, and
+combines `amplify_io` with `confined_io` under `amplify::io`. Family types
+therefore use the same underlying crate versions as the standalone dependencies.
 
 ```rust
 use amplify::{confined, num};
@@ -60,9 +61,10 @@ assert_eq!(bytes.as_slice(), &[1, 2]);
 | --- | --- |
 | `amplify::array` | Re-export of `confined::array` (`Array`, `FromSliceError`, and `Bytes*`), also re-exported at the crate root |
 | `amplify::collections` | Re-export of `collections-traits` (`Collection*`, `ByteArray`, `FromSliceError`) |
-| `amplify::confined` | Re-export of `confined` bounded collections, `Array`, and `confined::io` |
+| `amplify::confined` | Re-export of `confined` bounded collections and `Array` |
+| `amplify::confined_io` | Re-export of `confined_io` byte-confined streaming I/O (requires `std`) |
 | `amplify::error` | `MultiError` error type |
-| `amplify::io` | Combined re-export of `amplify_io` (`ReadCounter`, `WriteCounter`, `IoCounter`, `SplitIo`, `CursorDeque`, `IoError`, deque traits) and `confined::io` (`ConfinedReader`, `ConfinedWriter`, `ConfinedIo`, `amplify::io::confined`); standard I/O adapters require `std` |
+| `amplify::io` | Combined re-export of `amplify_io` (`ReadCounter`, `WriteCounter`, `IoCounter`, `SplitIo`, `CursorDeque`, `IoError`, deque traits) and `confined_io` (`ConfinedReader`, `ConfinedWriter`, `ConfinedIo`, `amplify::io::confined`); standard I/O adapters require `std` |
 | `amplify::strategy` | Generic implementation strategy helper `Holder` |
 | `amplify::traits` | `Wrapper`, `WrapperMut`, `ByteArray`, and `IntoMultiError` |
 | `amplify::wrapper` | `Wrapper` and `WrapperMut` traits, also re-exported at the root |
@@ -77,7 +79,7 @@ Default features are `std`, `derive`, and `hex`.
 | Feature | Enables |
 | --- | --- |
 | `alloc` | Allocation-backed family collections, deque traits, and constructor macros |
-| `std` | `alloc`, standard-library integrations, `amplify_io/std`, and `confined/io` |
+| `std` | `alloc`, standard-library integrations, `amplify_io/std`, and `confined_io` |
 | `derive` | Re-export of `amplify_derive` macros |
 | `proc_attr` | Re-export of `amplify_syn` helpers |
 | `hex` | Hexadecimal support in `amplify_num` and `confined` |
@@ -94,7 +96,7 @@ appropriate `getrandom` backend in their application.
 ## 4.x to 5.0 migration
 
 5.0 intentionally changes APIs while adopting the new `collections-traits`,
-`amplify_num`, `amplify_io`, and `confined` releases:
+`amplify_num`, `amplify_io`, `confined`, and `confined_io` releases:
 
 | 4.x | 5.0 |
 | --- | --- |

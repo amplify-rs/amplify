@@ -16,9 +16,9 @@
 
 //! The umbrella crate for the Rust Amplify family.
 //!
-//! This crate re-exports [`collections`], [`confined`], [`amplify_num`], and
-//! [`amplify_io`], and provides a small set of shared wrapper traits, macros,
-//! and utilities.
+//! This crate re-exports [`collections`], [`confined`], [`amplify_num`],
+//! `amplify_io`, and `confined_io`, and provides a small set of shared wrapper
+//! traits, macros, and utilities.
 
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -33,6 +33,8 @@ pub use amplify_num as num;
 #[cfg(feature = "hex")]
 pub use amplify_num::hex;
 pub use confined;
+#[cfg(feature = "std")]
+pub use confined_io;
 pub use confined::array;
 #[cfg(feature = "ascii")]
 pub use confined::ascii;
@@ -78,7 +80,7 @@ pub mod io {
 
     pub use ::amplify_io::*;
     #[cfg(feature = "std")]
-    pub use ::confined::io::{
+    pub use ::confined_io::{
         self as confined, ConfinedIo, ConfinedIoError, ConfinedReader, ConfinedWriter, LargeIo,
         LargeReader, LargeWriter, MediumIo, MediumReader, MediumWriter, NonEmptyIo, NonEmptyReader,
         NonEmptyWriter, SmallIo, SmallReader, SmallWriter, TinyIo, TinyReader, TinyWriter,
