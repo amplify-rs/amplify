@@ -35,3 +35,23 @@ fn indexmap_is_forwarded_to_confined() {
     let values: amplify::confined::TinyIndexMap<u8, u8> = amplify::tiny_imap! { 1 => 2 };
     assert_eq!(values.len(), 1);
 }
+
+#[test]
+fn array_and_byte_array_share_types_across_family_crates() {
+    use amplify::collections::ByteArray;
+
+    let bytes: amplify::Bytes4 = amplify::confined::Bytes4::from_byte_array([1, 2, 3, 4]);
+    assert_eq!(<amplify::Bytes4 as ByteArray<4>>::to_byte_array(&bytes), [1, 2, 3, 4]);
+}
+
+#[cfg(feature = "std")]
+#[test]
+fn io_module_unifies_amplify_io_and_confined_io() {
+    use std::io::Read;
+
+    let deque: amplify::confined::TinyDeque<u8> = amplify::tiny_deque![b'o', b'k'];
+    let mut cursor = amplify::io::CursorDeque::new(deque);
+    let mut buf = [0u8; 2];
+    cursor.read_exact(&mut buf).unwrap();
+    assert_eq!(&buf, b"ok");
+}

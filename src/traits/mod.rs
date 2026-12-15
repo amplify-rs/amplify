@@ -15,21 +15,9 @@
 
 //! Shared traits provided by the crate.
 
-mod as_any;
-mod byte_array;
-mod dumb;
 mod error;
-#[cfg(all(feature = "c_raw", not(target_arch = "wasm32")))]
-#[allow(unsafe_code)]
-pub mod ffi;
 pub mod wrapper;
 
-#[allow(deprecated)]
-pub use as_any::AsAny;
-pub use byte_array::ByteArray;
-#[allow(deprecated)]
-pub use dumb::Dumb;
+pub use collections::ByteArray;
 pub use error::IntoMultiError;
-#[cfg(all(feature = "c_raw", not(target_arch = "wasm32")))]
-pub use ffi::{TryAsStr, TryFromRawStr, TryIntoRawStr, TryIntoString};
 pub use wrapper::{Wrapper, WrapperMut};

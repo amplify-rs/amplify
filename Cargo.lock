@@ -13,11 +13,11 @@ name = "amplify"
 version = "5.0.0-beta.2"
 dependencies = [
  "amplify_derive",
+ "amplify_io",
  "amplify_num",
  "amplify_syn",
  "collections-traits",
  "confined",
- "rand",
  "serde",
  "serde_json",
  "stringly_conversions",
@@ -34,6 +34,10 @@ dependencies = [
  "quote",
  "syn 1.0.109",
 ]
+
+[[package]]
+name = "amplify_io"
+version = "0.1.0"
 
 [[package]]
 name = "amplify_num"
@@ -85,8 +89,6 @@ checksum = "baf1de4339761588bc0619e3cbc0120ee582ebb74b53b4efbf79117bd2da40fd"
 [[package]]
 name = "collections-traits"
 version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a4183647a5b6235dc29dcf1d064a0bff9690bdad5fedc6d93563d3375d7cf42b"
 dependencies = [
  "allocator-api2",
  "ascii",
@@ -98,13 +100,13 @@ dependencies = [
 [[package]]
 name = "confined"
 version = "0.5.0-beta.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "df6e06f9af06e45339a66178db796af31ebb50d29da086f64a6a7996fddd422d"
 dependencies = [
+ "amplify_io",
  "amplify_num",
  "ascii",
  "collections-traits",
  "indexmap",
+ "rand",
  "serde",
 ]
 

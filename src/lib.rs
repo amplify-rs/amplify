@@ -16,11 +16,12 @@
 
 //! The umbrella crate for the Rust Amplify family.
 //!
-//! This crate re-exports [`confined`] and [`amplify_num`] and provides a small
-//! set of shared wrappers, arrays, and utilities.
+//! This crate re-exports [`collections`], [`confined`], [`amplify_num`], and
+//! [`amplify_io`], and provides a small set of shared wrapper traits, macros,
+//! and utilities.
 
 #![cfg_attr(not(feature = "std"), no_std)]
-#![deny(unsafe_code)]
+#![forbid(unsafe_code)]
 
 #[cfg(any(feature = "alloc", test))]
 pub extern crate alloc;
@@ -32,14 +33,12 @@ pub use amplify_num as num;
 #[cfg(feature = "hex")]
 pub use amplify_num::hex;
 pub use confined;
+pub use confined::array;
 #[cfg(feature = "ascii")]
 pub use confined::ascii;
 
 #[cfg(feature = "derive")]
 pub use amplify_derive::{Display, Error, From, Getters, Wrapper, WrapperMut};
-#[cfg(feature = "derive")]
-#[deprecated(note = "trait upcasting is stable; use `core::any::Any` directly")]
-pub use amplify_derive::AsAny;
 
 #[cfg(feature = "proc_attr")]
 pub use amplify_syn as proc_attr;
@@ -71,20 +70,26 @@ pub mod __private {
     pub use crate::macros::{Empty, Zero, Zeros};
 }
 
-pub mod array;
 pub mod error;
-#[cfg(feature = "std")]
-pub mod flags;
 #[cfg(feature = "alloc")]
-pub mod io;
+pub mod io {
+    //! I/O adapters, byte counters, confined streams, stream splitting, and
+    //! traits for deque-backed buffers.
+
+    pub use ::amplify_io::*;
+    #[cfg(feature = "std")]
+    pub use ::confined::io::{
+        self as confined, ConfinedIo, ConfinedIoError, ConfinedReader, ConfinedWriter, LargeIo,
+        LargeReader, LargeWriter, MediumIo, MediumReader, MediumWriter, NonEmptyIo, NonEmptyReader,
+        NonEmptyWriter, SmallIo, SmallReader, SmallWriter, TinyIo, TinyReader, TinyWriter,
+        UnfinishedIoError,
+    };
+}
 pub mod strategy;
 pub mod traits;
 
-#[cfg(all(feature = "c_raw", not(target_arch = "wasm32")))]
-pub use traits::ffi;
 pub use traits::wrapper;
 
-pub use array::*;
+pub use confined::array::*;
 pub use strategy::Holder;
-#[allow(deprecated)]
-pub use traits::{AsAny, ByteArray, Dumb, Wrapper, WrapperMut};
+pub use traits::{ByteArray, Wrapper, WrapperMut};

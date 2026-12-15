@@ -9,10 +9,6 @@ impl From<u8> for Wrapped {
     }
 }
 
-#[allow(deprecated)]
-#[derive(amplify::AsAny)]
-struct AnyValue;
-
 #[test]
 fn derives_resolve_the_amplify_trait_paths() {
     use amplify::{Wrapper as _, WrapperMut as _};
@@ -21,12 +17,4 @@ fn derives_resolve_the_amplify_trait_paths() {
     assert_eq!(*wrapped.as_inner(), 7);
     *wrapped.as_inner_mut() = 8;
     assert_eq!(*wrapped.as_inner(), 8);
-}
-
-#[allow(deprecated)]
-#[test]
-fn as_any_derive_keeps_its_published_path() {
-    use amplify::AsAny as _;
-
-    assert!(AnyValue.as_any().is::<AnyValue>());
 }

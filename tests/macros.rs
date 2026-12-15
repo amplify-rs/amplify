@@ -98,8 +98,6 @@ fn local_default_macros_expand_in_downstream_crates() {
     let empty_confined: amplify::confined::Confined<DummyCollection, 0, 4> = amplify::empty!();
     let fallback_local: Option<u8> = default!();
     let fallback: u16 = amplify::default!();
-    #[allow(deprecated)]
-    let (dumb_local, dumb_by_path): (u8, amplify::Bytes4) = (dumb!(), amplify::dumb!());
 
     assert_eq!(zeroed, 0);
     assert_eq!(zero_by_path, 0);
@@ -109,7 +107,6 @@ fn local_default_macros_expand_in_downstream_crates() {
     assert!(empty_confined.is_empty());
     assert_eq!(fallback_local, None);
     assert_eq!(fallback, 0);
-    let _ = (dumb_local, dumb_by_path);
 }
 
 #[test]
@@ -309,23 +306,13 @@ fn zeros_macro_supports_raw_nested_and_amplify_arrays() {
 }
 
 #[test]
-#[allow(deprecated)]
-fn default_and_dumb_macros_support_expected_types() {
-    use amplify::{Array, Bytes32, Bytes64, Dumb};
+fn default_macro_supports_expected_types() {
+    use amplify::Bytes64;
 
     #[derive(Debug, PartialEq, Eq, Default)]
     struct Sample {
         flag: bool,
         note: Option<u8>,
-    }
-
-    #[derive(Debug, PartialEq, Eq)]
-    struct CustomDumb(u16);
-
-    impl Dumb for CustomDumb {
-        fn dumb() -> Self {
-            Self(0xCAFE)
-        }
     }
 
     let b: bool = default!();
@@ -347,20 +334,6 @@ fn default_and_dumb_macros_support_expected_types() {
             note: None
         }
     );
-
-    #[cfg(feature = "std")]
-    {
-        let flags: amplify::flags::FlagVec = default!();
-        assert!(!flags.is_set(0u16));
-    }
-
-    let dumb_u8: u8 = dumb!();
-    let dumb_bytes: Bytes32 = dumb!();
-    let dumb_arr: Array<u8, 3> = amplify::dumb!();
-    let dumb_custom: CustomDumb = dumb!();
-
-    let _ = (dumb_u8, dumb_bytes, dumb_arr);
-    assert_eq!(dumb_custom, CustomDumb(0xCAFE));
 }
 
 #[cfg(feature = "alloc")]

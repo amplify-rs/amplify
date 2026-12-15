@@ -19,12 +19,12 @@ exclude = [
 ]
 
 [dependencies]
-collections = { package = "collections-traits", version = "0.1.0", default-features = false }
-confined = { version = "=0.5.0-beta.1", default-features = false }
+collections = { package = "collections-traits", version = "0.1.0", path = "../collections", default-features = false }
+confined = { version = "=0.5.0-beta.1", path = "../confined", default-features = false }
+amplify_io = { version = "0.1.0", path = "../amplify-io", optional = true, default-features = false }
 amplify_derive = { version = "4.0.1", optional = true }
 amplify_syn = { version = "2.0.1", optional = true }
 amplify_num = { version = "=0.6.0-beta.1", default-features = false }
-rand = { version = "0.9.1", optional = true }
 serde = { version = "1.0", default-features = false, features = ["derive"], optional = true }
 stringly_conversions = { version = "0.1.1", optional = true, features = ["alloc"] }
 
@@ -37,7 +37,6 @@ all = [
     "serde",
     "std",
     "stringly_conversions",
-    "c_raw",
     "proc_attr",
     "derive",
     "rand",
@@ -49,10 +48,17 @@ all = [
     "hex",
 ]
 default = ["std", "derive", "hex"]
-alloc = ["amplify_num/alloc", "collections/alloc", "confined/alloc"]
-std = ["alloc", "amplify_num/std", "collections/std", "confined/std", "serde?/std"]
-rand = ["dep:rand"]
-c_raw = ["std"]
+alloc = ["dep:amplify_io", "amplify_io/alloc", "amplify_num/alloc", "collections/alloc", "confined/alloc"]
+std = [
+    "alloc",
+    "amplify_io/std",
+    "amplify_num/std",
+    "collections/std",
+    "confined/std",
+    "confined/io",
+    "serde?/std",
+]
+rand = ["confined/rand"]
 hex = ["amplify_num/hex", "confined/hex"]
 proc_attr = ["dep:amplify_syn"]
 derive = ["dep:amplify_derive"]

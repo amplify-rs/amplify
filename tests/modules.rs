@@ -37,20 +37,35 @@ fn traits_module_exports_shared_traits_and_root_reexports() {
         }
     }
 
-    let mut tag = Tag::from_byte_array([1, 2, 3, 4]);
-    tag.as_inner_mut()[0] = 9;
-    assert_eq!(tag.to_byte_array(), [9, 2, 3, 4]);
+    let mut raw = <[u8; 4] as ByteArray<4>>::from_byte_array([1, 2, 3, 4]);
+    raw[0] = 9;
+    assert_eq!(raw.to_byte_array(), [9, 2, 3, 4]);
     assert_eq!(
-        Tag::from_slice([1, 2]),
+        <[u8; 4] as ByteArray<4>>::from_slice([1, 2]),
         Err(FromSliceError {
             expected: 4,
             actual: 2,
         })
     );
 
+    let mut bytes = <Bytes4 as ByteArray<4>>::from_byte_array([1, 2, 3, 4]);
+    bytes.as_inner_mut()[0] = 9;
+    assert_eq!(<Bytes4 as ByteArray<4>>::to_byte_array(&bytes), [9, 2, 3, 4]);
+    assert_eq!(
+        <Bytes4 as ByteArray<4>>::from_slice([1, 2]).err(),
+        Some(FromSliceError {
+            expected: 4,
+            actual: 2,
+        })
+    );
+
+    let mut tag = Tag::from_inner(bytes);
+    tag.as_inner_mut()[1] = 8;
+    assert_eq!(tag.as_inner().to_byte_array(), [9, 8, 3, 4]);
+
     let arr: Array<u8, 4> = tag.into_inner();
     let held: Holder<_, ()> = Holder::new(arr);
-    assert_eq!(held.as_type().to_byte_array(), [9, 2, 3, 4]);
+    assert_eq!(held.as_type().to_byte_array(), [9, 8, 3, 4]);
 
     let err = FromSliceError {
         expected: 4,
@@ -58,13 +73,6 @@ fn traits_module_exports_shared_traits_and_root_reexports() {
     };
     let multi = err.into_multi_error();
     assert_eq!(multi, MultiError::A(err));
-
-    #[allow(deprecated)]
-    {
-        use amplify::traits::{AsAny, Dumb};
-        let _: fn(&u8) -> &dyn core::any::Any = <u8 as AsAny>::as_any;
-        let _: u8 = <u8 as Dumb>::dumb();
-    }
 }
 
 #[cfg(feature = "alloc")]
@@ -155,37 +163,4 @@ fn io_module_retains_deque_traits_and_std_io_types() {
         };
         assert_eq!(split_err.original, NullIo);
     }
-}
-
-#[cfg(feature = "std")]
-#[test]
-fn flags_module_exposes_concrete_flag_types() {
-    use amplify::flags::{AllSet, FilteredIter, FlagNo, FlagRef, FlagVec, ParseError};
-
-    let mut flags = FlagVec::new();
-    let idx: FlagNo = 2;
-    flags.set(idx);
-    let _: Option<FlagRef<'_>> = None;
-    assert_eq!(AllSet::new(&flags).count(), 1);
-    assert_eq!(FilteredIter::new(&flags, flags.clone()).count(), 1);
-    assert_eq!("invalid".parse::<FlagVec>(), Err(ParseError));
-}
-
-#[cfg(all(feature = "c_raw", not(target_arch = "wasm32")))]
-#[test]
-fn ffi_traits_are_exported_under_traits_and_ffi() {
-    use amplify::ffi::{TryAsStr, TryFromRawStr, TryIntoRawStr, TryIntoString};
-    use amplify::traits::{
-        TryAsStr as TraitTryAsStr, TryFromRawStr as TraitTryFromRawStr,
-        TryIntoRawStr as TraitTryIntoRawStr, TryIntoString as TraitTryIntoString,
-    };
-
-    fn assert_same_traits<
-        S: TryIntoRawStr + TraitTryIntoRawStr + TryFromRawStr + TraitTryFromRawStr,
-    >() {
-    }
-    fn assert_ptr_traits<C: TryAsStr + TraitTryAsStr, M: TryIntoString + TraitTryIntoString>() {}
-
-    assert_same_traits::<String>();
-    assert_ptr_traits::<*const core::ffi::c_char, *mut core::ffi::c_char>();
 }
