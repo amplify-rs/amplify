@@ -50,7 +50,10 @@ fn traits_module_exports_shared_traits_and_root_reexports() {
 
     let mut bytes = <Bytes4 as ByteArray<4>>::from_byte_array([1, 2, 3, 4]);
     bytes.as_inner_mut()[0] = 9;
-    assert_eq!(<Bytes4 as ByteArray<4>>::to_byte_array(&bytes), [9, 2, 3, 4]);
+    assert_eq!(
+        <Bytes4 as ByteArray<4>>::to_byte_array(&bytes),
+        [9, 2, 3, 4]
+    );
     assert_eq!(
         <Bytes4 as ByteArray<4>>::from_slice([1, 2]).err(),
         Some(FromSliceError {
@@ -73,6 +76,115 @@ fn traits_module_exports_shared_traits_and_root_reexports() {
     };
     let multi = err.into_multi_error();
     assert_eq!(multi, MultiError::A(err));
+}
+
+#[test]
+fn multi_error_constructors_conversions_display_and_source() {
+    use core::convert::Infallible;
+    use core::error::Error;
+    use core::fmt;
+    use amplify::array::FromSliceError;
+    use amplify::error::MultiError;
+
+    #[derive(Copy, Clone, Debug, Eq, PartialEq)]
+    struct LeafError(&'static str);
+
+    impl fmt::Display for LeafError {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            f.write_str(self.0)
+        }
+    }
+
+    impl Error for LeafError {}
+
+    #[derive(Copy, Clone, Debug, Eq, PartialEq)]
+    struct WrappedError(LeafError);
+
+    impl fmt::Display for WrappedError {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            write!(f, "wrapped: {}", self.0)
+        }
+    }
+
+    impl Error for WrappedError {
+        fn source(&self) -> Option<&(dyn Error + 'static)> {
+            Some(&self.0)
+        }
+    }
+
+    impl From<LeafError> for WrappedError {
+        fn from(err: LeafError) -> Self {
+            Self(err)
+        }
+    }
+
+    let slice_err = FromSliceError {
+        expected: 4,
+        actual: 1,
+    };
+    let leaf = LeafError("leaf");
+
+    let single = MultiError::from_error(leaf);
+    assert_eq!(single, MultiError::A(leaf));
+    let two: MultiError<LeafError, FromSliceError, Infallible> = MultiError::with_second(single);
+    assert_eq!(two, MultiError::A(leaf));
+    let three: MultiError<LeafError, FromSliceError, WrappedError> = MultiError::with_third(two);
+    assert_eq!(three, MultiError::A(leaf));
+
+    let b_two: MultiError<LeafError, FromSliceError, Infallible> = MultiError::from_b(slice_err);
+    let b_three: MultiError<LeafError, FromSliceError, WrappedError> =
+        MultiError::with_third(b_two);
+    assert_eq!(b_three, MultiError::B(slice_err));
+
+    let a_val: MultiError<LeafError, LeafError, LeafError> = MultiError::from_a(leaf);
+    let b_val: MultiError<LeafError, LeafError, LeafError> = MultiError::from_b(leaf);
+    let c_val: MultiError<LeafError, LeafError, LeafError> = MultiError::from_c(leaf);
+
+    let conv_a: MultiError<WrappedError, LeafError, LeafError> = MultiError::from_other_a(a_val);
+    assert_eq!(conv_a, MultiError::A(WrappedError(leaf)));
+    assert_eq!(
+        MultiError::<WrappedError, LeafError, LeafError>::from_other_a(b_val),
+        MultiError::B(leaf)
+    );
+    assert_eq!(
+        MultiError::<WrappedError, LeafError, LeafError>::from_other_a(c_val),
+        MultiError::C(leaf)
+    );
+
+    let conv_b: MultiError<LeafError, WrappedError, LeafError> = MultiError::from_other_b(b_val);
+    assert_eq!(conv_b, MultiError::B(WrappedError(leaf)));
+    assert_eq!(
+        MultiError::<LeafError, WrappedError, LeafError>::from_other_b(a_val),
+        MultiError::A(leaf)
+    );
+    assert_eq!(
+        MultiError::<LeafError, WrappedError, LeafError>::from_other_b(c_val),
+        MultiError::C(leaf)
+    );
+
+    let conv_c: MultiError<LeafError, LeafError, WrappedError> = MultiError::from_other_c(c_val);
+    assert_eq!(conv_c, MultiError::C(WrappedError(leaf)));
+    assert_eq!(
+        MultiError::<LeafError, LeafError, WrappedError>::from_other_c(a_val),
+        MultiError::A(leaf)
+    );
+    assert_eq!(
+        MultiError::<LeafError, LeafError, WrappedError>::from_other_c(b_val),
+        MultiError::B(leaf)
+    );
+
+    assert!(conv_a.source().is_some());
+    assert!(conv_b.source().is_some());
+    assert!(conv_c.source().is_some());
+    assert!(a_val.source().is_none());
+
+    #[cfg(feature = "alloc")]
+    {
+        use amplify::alloc::format;
+        assert_eq!(format!("{conv_a}"), "wrapped: leaf");
+        assert_eq!(format!("{conv_b}"), "wrapped: leaf");
+        assert_eq!(format!("{conv_c}"), "wrapped: leaf");
+    }
 }
 
 #[cfg(feature = "alloc")]

@@ -41,7 +41,10 @@ fn array_and_byte_array_share_types_across_family_crates() {
     use amplify::collections::ByteArray;
 
     let bytes: amplify::Bytes4 = amplify::confined::Bytes4::from_byte_array([1, 2, 3, 4]);
-    assert_eq!(<amplify::Bytes4 as ByteArray<4>>::to_byte_array(&bytes), [1, 2, 3, 4]);
+    assert_eq!(
+        <amplify::Bytes4 as ByteArray<4>>::to_byte_array(&bytes),
+        [1, 2, 3, 4]
+    );
 }
 
 #[cfg(feature = "std")]

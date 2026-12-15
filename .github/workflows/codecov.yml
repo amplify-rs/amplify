@@ -12,29 +12,44 @@ on:
       - develop
       - 'v[0-9]+.*'
 
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   codecov:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: llvm-tools-preview
-      - uses: taiki-e/install-action@cargo-llvm-cov
-      - uses: taiki-e/install-action@nextest
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov,nextest
       - name: Collect coverage data (including doctests)
         run: |
-          cargo +nightly llvm-cov --no-report nextest --workspace --all-features
-          cargo +nightly llvm-cov --no-report --doc --workspace --all-features
+          cargo +nightly llvm-cov --locked --no-report nextest --workspace --all-features
+          cargo +nightly llvm-cov --locked --no-report --doc --workspace --all-features
           cargo +nightly llvm-cov report --doctests --lcov --output-path lcov.info
+      - name: Sync repository slug on Codecov
+        run: |
+          repo_path="${GITHUB_REPOSITORY%/*}/repos/${GITHUB_REPOSITORY#*/}"
+          curl -fsSL --retry 2 --retry-all-errors "https://api.codecov.io/api/v2/github/${repo_path}/" >/dev/null || true
       - name: Upload coverage data to codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         with:
           flags: rust
-          files: lcov.info
-          fail_ci_if_error: true
-          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./lcov.info
+          disable_search: true
+          use_oidc: ${{ github.actor != 'dependabot[bot]' }}
+          fail_ci_if_error: ${{ github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
           verbose: true
