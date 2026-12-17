@@ -64,3 +64,10 @@ fn io_module_unifies_amplify_io_and_confined_io() {
     let written = writer.into_confined().unwrap();
     assert_eq!(written.as_slices(), (b"io".as_slice(), b"".as_slice()));
 }
+
+#[cfg(feature = "proc_attr")]
+#[test]
+fn proc_attr_reexports_amplify_syn() {
+    let rules = amplify::proc_attr::AttrReq::new("example");
+    assert!(rules.single(&[]).unwrap().is_none());
+}

@@ -33,8 +33,8 @@ and `confined_io`.
 | [`amplify_io`](https://crates.io/crates/amplify_io) | Byte counters, stream splitting (`SplitIo`), `IoError`, `CursorDeque`, and deque traits |
 | [`confined`](https://crates.io/crates/confined) | Bounded collections and fixed-length `Array` / `Bytes*` wrappers |
 | [`confined_io`](https://crates.io/crates/confined_io) | Byte-confined streaming readers, writers, and bidirectional streams |
-| `amplify_derive` | Derives for wrappers, formatting, errors, and conversions |
-| `amplify_syn` | Helpers for procedural-macro authors |
+| [`amplify_derive`](https://crates.io/crates/amplify_derive) | Derives for wrappers, formatting, errors, and conversions |
+| [`amplify_syn`](https://crates.io/crates/amplify_syn) | Helpers for procedural-macro authors |
 | `amplify` | Family facade and shared utilities |
 
 The facade re-exports `collections-traits` as `amplify::collections`,
@@ -96,14 +96,15 @@ appropriate `getrandom` backend in their application.
 ## 4.x to 5.0 migration
 
 5.0 intentionally changes APIs while adopting the new `collections-traits`,
-`amplify_num`, `amplify_io`, `confined`, and `confined_io` releases:
+`amplify_num`, `amplify_io`, `confined`, `confined_io`, `amplify_derive`, and
+`amplify_syn` releases:
 
 | 4.x | 5.0 |
 | --- | --- |
 | `amplify::IoError`, `WriteCounter`, `ConfinedIo`, `CursorDeque` | `amplify::io::{IoError, WriteCounter, ConfinedIo, CursorDeque}` |
 | `amplify::JoinSplit` | `amplify::io::SplitIo` with `std` enabled |
 | `amplify::MultiError`, `IntoMultiError` | `amplify::error::MultiError`, `amplify::traits::IntoMultiError` |
-| `amplify::FlagVec`, `Dumb` / `dumb!`, `AsAny`, `ffi` / `c_raw` | Removed |
+| `amplify::FlagVec`, `Dumb` / `dumb!`, `AsAny`, `ident!`, `ffi` / `c_raw` | Removed |
 | `RawArray` and `from_slice_unsafe` | Removed; use `ByteArray` or checked slice constructors |
 | Generic `Array::from_slice` returning `Option` | Use `Array::copy_from_slice`; byte arrays now have `Array::from_slice` returning `Result` |
 | `amplify::confinement` | Use `amplify::confined` |

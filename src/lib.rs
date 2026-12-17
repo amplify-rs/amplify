@@ -44,8 +44,6 @@ pub use amplify_derive::{Display, Error, From, Getters, Wrapper, WrapperMut};
 
 #[cfg(feature = "proc_attr")]
 pub use amplify_syn as proc_attr;
-#[cfg(feature = "proc_attr")]
-pub use proc_attr::ident;
 
 #[cfg(feature = "stringly_conversions")]
 pub use stringly_conversions;
