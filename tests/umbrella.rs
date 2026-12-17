@@ -47,6 +47,24 @@ fn array_and_byte_array_share_types_across_family_crates() {
     );
 }
 
+#[cfg(feature = "alloc")]
+#[test]
+fn io_module_unifies_amplify_io_and_confined_io_in_no_std() {
+    use amplify::io::traits::{Read, Write};
+
+    let deque: amplify::confined::TinyDeque<u8> = amplify::tiny_deque![b'o', b'k'];
+    let mut cursor = amplify::io::CursorDeque::new(deque.as_unconfined());
+    let mut buf = [0u8; 2];
+    cursor.read_exact(&mut buf).unwrap();
+    assert_eq!(&buf, b"ok");
+
+    let mut writer: amplify::confined_io::TinyWriter<_> =
+        amplify::io::ConfinedWriter::cursor_deque();
+    writer.write_all(b"io").unwrap();
+    let written = writer.into_confined().unwrap();
+    assert_eq!(written.as_slices(), (b"io".as_slice(), b"".as_slice()));
+}
+
 #[cfg(feature = "std")]
 #[test]
 fn io_module_unifies_amplify_io_and_confined_io() {

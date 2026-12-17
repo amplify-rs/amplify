@@ -33,7 +33,6 @@ pub use amplify_num as num;
 #[cfg(feature = "hex")]
 pub use amplify_num::hex;
 pub use confined;
-#[cfg(feature = "std")]
 pub use confined_io;
 pub use confined::array;
 #[cfg(feature = "ascii")]
@@ -71,13 +70,11 @@ pub mod __private {
 }
 
 pub mod error;
-#[cfg(feature = "alloc")]
 pub mod io {
-    //! I/O adapters, byte counters, confined streams, stream splitting, and
-    //! traits for deque-backed buffers.
+    //! I/O adapters, byte counters, cursors, confined streams, stream
+    //! splitting, and `no_std` byte-stream traits.
 
     pub use ::amplify_io::*;
-    #[cfg(feature = "std")]
     pub use ::confined_io::{
         self as confined, ConfinedIo, ConfinedIoError, ConfinedReader, ConfinedWriter, LargeIo,
         LargeReader, LargeWriter, MediumIo, MediumReader, MediumWriter, NonEmptyIo, NonEmptyReader,

@@ -13,6 +13,53 @@
 // along with this software.
 // If not, see <https://opensource.org/licenses/MIT>.
 
+#![cfg_attr(not(feature = "std"), no_std)]
+
+#[test]
+fn core_io_and_confined_io_work_without_alloc() {
+    use amplify::io::traits::{Read, Write};
+    use amplify::io::{ConfinedReader, ConfinedWriter, Cursor, ErrorKind, ReadCounter, WriteCounter};
+
+    let mut w = ConfinedWriter::<_, 0, 8>::new(WriteCounter::new());
+    w.write_all(b"amplify").unwrap();
+    assert_eq!(w.count(), 7);
+    assert_eq!(w.release().count(), 7);
+
+    let mut r = ConfinedReader::<_, 0, 8>::new(Cursor::new(b"amplify"));
+    let mut out = [0u8; 7];
+    r.read_exact(&mut out).unwrap();
+    assert_eq!(&out, b"amplify");
+    assert!(r.release().is_eof());
+
+    let mut z = ConfinedReader::<_, 0, 4>::new(ReadCounter::zeros());
+    let mut four = [1u8; 4];
+    z.read_exact(&mut four).unwrap();
+    assert_eq!(four, [0; 4]);
+    assert_eq!(
+        z.read_exact(&mut [0u8; 1]).unwrap_err().kind(),
+        ErrorKind::UnexpectedEof
+    );
+}
+
+#[cfg(feature = "alloc")]
+#[test]
+fn alloc_io_and_confined_io_work_without_std() {
+    use amplify::confined::Confined;
+    use amplify::io::alloc::vec::Vec;
+    use amplify::io::traits::Write;
+    use amplify::io::{ConfinedIoError, ConfinedWriter};
+
+    let mut w = ConfinedWriter::<Vec<u8>, 2, 6>::vec();
+    w.write_all(b"hello").unwrap();
+    let err = w.write(b"!!").unwrap_err();
+    assert_eq!(
+        ConfinedIoError::from_amplify_error(&err),
+        Some(ConfinedIoError::Oversize { count: 7, max: 6 })
+    );
+    let data: Confined<Vec<u8>, 2, 6> = w.into_confined().unwrap();
+    assert_eq!(data.as_slice(), b"hello");
+}
+
 #[cfg(feature = "alloc")]
 #[test]
 fn deque_traits_work_across_vec_deque_variants() {
