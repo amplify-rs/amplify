@@ -135,9 +135,9 @@ dependencies = [
 
 [[package]]
 name = "confined"
-version = "0.5.0-beta.4"
+version = "0.5.0-beta.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f6ac8a758e86e43dbe0fee97651c739cfd0c94575db76f6649326385aab3b356"
+checksum = "e216c8495552cacf3d37c35e8d9858596c5c81056a1f38b77460b5c3c3791538"
 dependencies = [
  "amplify_ascii",
  "amplify_num",
@@ -150,9 +150,9 @@ dependencies = [
 
 [[package]]
 name = "confined_io"
-version = "0.5.0-beta.4"
+version = "0.5.0-beta.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e97aee14dad92b1949d30c243e833f3f30453651ceaff0953b0a01ace00d22e3"
+checksum = "f2a3a07841eb506aa2b28a67424a26788b2b052839639784b1e1fdd1996fb6d5"
 dependencies = [
  "amplify_io",
  "amplify_num",

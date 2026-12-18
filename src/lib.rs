@@ -35,7 +35,7 @@ pub use amplify_num as num;
 pub use amplify_num::hex;
 pub use amplify_str::{ascii, astr, stringly};
 #[cfg(feature = "serde")]
-pub use amplify_str::serde_str_helpers;
+pub use amplify_str::serde;
 pub use confined;
 pub use confined_io;
 pub use confined::array;
@@ -47,7 +47,9 @@ pub use amplify_derive::{Display, Error, From, Getters, Wrapper, WrapperMut};
 pub use amplify_syn as proc_attr;
 
 #[cfg(feature = "alloc")]
-pub use collections::{bmap, bset, deque, heap, list, s};
+pub use amplify_str::s;
+#[cfg(feature = "alloc")]
+pub use collections::{bmap, bset, deque, heap, list};
 #[cfg(feature = "std")]
 pub use collections::{map, set};
 #[cfg(feature = "alloc")]

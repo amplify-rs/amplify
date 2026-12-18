@@ -25,7 +25,10 @@ fn serde_is_forwarded_to_confined() {
 
 #[test]
 fn str_and_ascii_no_std_primitives_are_reexported_unconditionally() {
+    use core::fmt;
+    use core::str::FromStr;
     use amplify::ascii::{AlphaNumUnderscore, AlphaUnderscore, AsciiStr, HexLower};
+    use amplify::stringly::{impl_into_stringly_standard, impl_try_from_stringly_standard};
 
     const HOST: AsciiStr<'static> = amplify::astr!("localhost");
     const HEX: AsciiStr<'static, HexLower> = amplify::astr!("deadbeef", HexLower);
@@ -35,6 +38,37 @@ fn str_and_ascii_no_std_primitives_are_reexported_unconditionally() {
     assert_eq!(HOST, "localhost");
     assert_eq!(HEX, "deadbeef");
     assert_eq!(IDENT, "my_field_1");
+
+    #[derive(Debug, PartialEq, Eq)]
+    struct Port(u16);
+
+    impl FromStr for Port {
+        type Err = core::num::ParseIntError;
+
+        fn from_str(s: &str) -> Result<Self, Self::Err> {
+            s.parse().map(Self)
+        }
+    }
+
+    impl fmt::Display for Port {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            write!(f, "{}", self.0)
+        }
+    }
+
+    impl_try_from_stringly_standard!(Port);
+    impl_into_stringly_standard!(Port);
+
+    assert_eq!(Port::try_from("8080").unwrap(), Port(8080));
+
+    #[cfg(any(feature = "alloc", feature = "stringly_conversions"))]
+    {
+        extern crate alloc;
+        use alloc::string::String;
+
+        assert_eq!(Port::try_from(String::from("8080")).unwrap(), Port(8080));
+        assert_eq!(String::from(Port(8080)), "8080");
+    }
 }
 
 #[cfg(feature = "alloc")]
@@ -58,12 +92,61 @@ fn ascii_and_confined_ascii_work_via_amplify_facade() {
     assert!(empty_bounded.is_empty());
 }
 
+#[cfg(feature = "serde")]
+#[test]
+fn amplify_serde_and_stringly_work_without_requiring_alloc() {
+    use core::fmt;
+    use core::str::FromStr;
+    use amplify::serde::DeserBorrowStr;
+    use amplify::stringly::impl_try_from_stringly_standard;
+    use serde::{Deserialize, Serialize};
+
+    #[derive(Debug, PartialEq, Eq, Deserialize)]
+    #[serde(try_from = "DeserBorrowStr")]
+    struct Port(u16);
+
+    impl FromStr for Port {
+        type Err = core::num::ParseIntError;
+
+        fn from_str(s: &str) -> Result<Self, Self::Err> {
+            s.parse().map(Self)
+        }
+    }
+
+    impl_try_from_stringly_standard!(Port);
+
+    #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+    struct Endpoint {
+        #[serde(with = "amplify::serde")]
+        port: u16,
+    }
+
+    impl fmt::Display for Port {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            write!(f, "{}", self.0)
+        }
+    }
+
+    let helper = DeserBorrowStr::from("deadbeef");
+    assert_eq!(&*helper, "deadbeef");
+
+    let parsed: Port = serde_json::from_str("\"8080\"").unwrap();
+    assert_eq!(parsed, Port(8080));
+
+    let endpoint: Endpoint = serde_json::from_str(r#"{"port":"443"}"#).unwrap();
+    assert_eq!(endpoint, Endpoint { port: 443 });
+    assert_eq!(
+        serde_json::to_string(&endpoint).unwrap(),
+        r#"{"port":"443"}"#
+    );
+}
+
 #[cfg(all(feature = "alloc", feature = "serde"))]
 #[test]
-fn serde_str_helpers_and_confined_ascii_serde_roundtrip() {
+fn amplify_serde_and_confined_ascii_serde_roundtrip() {
     use amplify::ascii::HexLower;
     use amplify::confined::TinyAscii;
-    use amplify::serde_str_helpers::DeserBorrowStr;
+    use amplify::serde::DeserBorrowStr;
 
     let helper = DeserBorrowStr::from("deadbeef");
     assert_eq!(&*helper, "deadbeef");

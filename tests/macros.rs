@@ -28,10 +28,16 @@ fn collection_alloc_macros_are_reexported_by_path_and_macro_use() {
     use alloc::collections::{BTreeMap, BTreeSet, BinaryHeap, LinkedList, VecDeque};
     use alloc::string::String;
 
+    let empty_s = s!();
     let owned = s!("Amplify");
     let by_path = amplify::s!("Facade");
+    let formatted = s!("port: {}", 8080);
+    let converted = amplify::s!(42u16);
+    assert!(empty_s.is_empty());
     assert_eq!(owned, "Amplify");
     assert_eq!(by_path, "Facade");
+    assert_eq!(formatted, "port: 8080");
+    assert_eq!(converted, "42");
 
     let empty_bmap: BTreeMap<u8, u8> = amplify::bmap! {};
     assert!(empty_bmap.is_empty());

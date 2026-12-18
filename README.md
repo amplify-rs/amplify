@@ -40,9 +40,11 @@ facade depends on `collections-traits`, `amplify_num`, `amplify_str`,
 
 The facade re-exports `collections-traits` as `amplify::collections`,
 `amplify_num` as `amplify::num`, its hexadecimal module as `amplify::hex`,
-`confined` as `amplify::confined`, `confined_io` as `amplify::confined_io`, and
-combines `amplify_io` with `confined_io` under `amplify::io`. Family types
-therefore use the same underlying crate versions as the standalone dependencies.
+`amplify_str` as `amplify::str` (with `amplify::ascii`, `amplify::stringly`, and
+optional `amplify::serde` at the crate root), `confined` as `amplify::confined`,
+`confined_io` as `amplify::confined_io`, and combines `amplify_io` with
+`confined_io` under `amplify::io`. Family types therefore use the same
+underlying crate versions as the standalone dependencies.
 
 ```rust
 use amplify::{confined, num};
@@ -64,11 +66,13 @@ assert_eq!(bytes.as_slice(), &[1, 2]);
 | `amplify::ascii` | Re-export of `amplify_ascii` (`AsciiCharset`, 25 charsets, `AsciiStr`, `astr!`, and `alloc`-gated `AsciiString` / `ascii!`) |
 | `amplify::collections` | Re-export of `collections-traits` (`Collection*`, `ByteArray`, `FromSliceError`) |
 | `amplify::confined` | Re-export of `confined` bounded collections and `Array` |
-| `amplify::confined_io` | Re-export of `confined_io` byte-confined streaming I/O (requires `std`) |
+| `amplify::confined_io` | Re-export of `confined_io` byte-confined streaming I/O |
 | `amplify::error` | `MultiError` error type |
 | `amplify::io` | Combined re-export of `amplify_io` (`ReadCounter`, `WriteCounter`, `IoCounter`, `SplitIo`, `CursorDeque`, `IoError`, deque traits) and `confined_io` (`ConfinedReader`, `ConfinedWriter`, `ConfinedIo`, `amplify::io::confined`); standard I/O adapters require `std` |
-| `amplify::str` | Re-export of `amplify_str` (`ascii`, `stringly_conversions`, and optional `serde_str_helpers`) |
+| `amplify::serde` | Re-export of `amplify_serde` (`DeserBorrowStr`, `serialize`, and `deserialize`; requires `serde`) |
+| `amplify::str` | Re-export of `amplify_str` (`ascii`, `stringly`, optional `serde`, and `alloc`-gated `s!`) |
 | `amplify::strategy` | Generic implementation strategy helper `Holder` |
+| `amplify::stringly` | Re-export of `amplify_stringly` declarative `TryFrom` / `From` string conversion macros |
 | `amplify::traits` | `Wrapper`, `WrapperMut`, `ByteArray`, and `IntoMultiError` |
 | `amplify::wrapper` | `Wrapper` and `WrapperMut` traits, also re-exported at the root |
 
@@ -90,7 +94,7 @@ Default features are `std`, `derive`, and `hex`.
 | `ascii` / `ascii-serde` | Backwards-compatible aliases enabling `alloc` (+ `serde`) for `AsciiString` and confined ASCII types |
 | `indexmap`, `hashbrown`, `heapless` | Optional confined collection backends |
 | `rand` | Random byte-array generation forwarded to `confined/rand` |
-| `stringly_conversions` | Enables `alloc`-backed `stringly_conversions` macros (`stringly_conversions` is always re-exported) |
+| `stringly_conversions` | Backwards-compatible alias enabling `alloc`-backed `amplify::stringly` macros (`amplify::stringly` is always re-exported) |
 
 `serde` does not implicitly enable `std`; enable `alloc` when using Serde with
 allocation-backed values. `rand` users targeting WebAssembly must select the
@@ -99,14 +103,16 @@ appropriate `getrandom` backend in their application.
 ## 4.x to 5.0 migration
 
 5.0 intentionally changes APIs while adopting the new `collections-traits`,
-`amplify_num`, `amplify_io`, `confined`, `confined_io`, `amplify_derive`, and
-`amplify_syn` releases:
+`amplify_num`, `amplify_str`, `amplify_io`, `confined`, `confined_io`,
+`amplify_derive`, and `amplify_syn` releases:
 
 | 4.x | 5.0 |
 | --- | --- |
 | `amplify::IoError`, `WriteCounter`, `ConfinedIo`, `CursorDeque` | `amplify::io::{IoError, WriteCounter, ConfinedIo, CursorDeque}` |
 | `amplify::JoinSplit` | `amplify::io::SplitIo` with `std` enabled |
 | `amplify::MultiError`, `IntoMultiError` | `amplify::error::MultiError`, `amplify::traits::IntoMultiError` |
+| `amplify::stringly_conversions` | `amplify::stringly` (and `amplify::serde` for `DeserBorrowStr` / `#[serde(with = "...")]` helpers) |
+| External `ascii` re-export | `amplify::ascii` (`amplify_ascii` charsets, `AsciiStr`, `AsciiString`, `astr!`, `ascii!`) |
 | `amplify::FlagVec`, `Dumb` / `dumb!`, `AsAny`, `ident!`, `ffi` / `c_raw` | Removed |
 | `RawArray` and `from_slice_unsafe` | Removed; use `ByteArray` or checked slice constructors |
 | Generic `Array::from_slice` returning `Option` | Use `Array::copy_from_slice`; byte arrays now have `Array::from_slice` returning `Result` |
