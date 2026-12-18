@@ -1,6 +1,6 @@
 [package]
 name = "amplify"
-version = "5.0.0-beta.4"
+version = "5.0.0-beta.5"
 description = "A unified facade for the Rust Amplify crate family"
 authors = [
     "Dr. Maxim Orlovsky <orlovsky@ubideco.org>",
@@ -19,15 +19,15 @@ exclude = [
 ]
 
 [dependencies]
-collections = { package = "collections-traits", version = "0.2.0", default-features = false }
-confined = { version = "0.5.0-beta.2", default-features = false }
-confined_io = { version = "0.5.0-beta.3", default-features = false, features = ["confined"] }
+collections = { package = "collections-traits", version = "0.3.0", default-features = false }
+confined = { version = "0.5.0-beta.4", default-features = false }
+confined_io = { version = "0.5.0-beta.4", default-features = false, features = ["confined"] }
 amplify_io = { version = "0.2.0", default-features = false }
 amplify_derive = { version = "5.0.0-beta.1", optional = true }
 amplify_syn = { version = "3.0.0-beta.1", optional = true }
 amplify_num = { version = "0.6.0-beta.1", default-features = false }
+amplify_str = { version = "0.2.0", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive"], optional = true }
-stringly_conversions = { version = "0.1.1", optional = true, features = ["alloc"] }
 
 [dev-dependencies]
 serde_json = "1.0"
@@ -49,11 +49,19 @@ all = [
     "hex",
 ]
 default = ["std", "derive", "hex"]
-alloc = ["amplify_io/alloc", "amplify_num/alloc", "collections/alloc", "confined/alloc", "confined_io/alloc"]
+alloc = [
+    "amplify_io/alloc",
+    "amplify_num/alloc",
+    "amplify_str/alloc",
+    "collections/alloc",
+    "confined/alloc",
+    "confined_io/alloc",
+]
 std = [
     "alloc",
     "amplify_io/std",
     "amplify_num/std",
+    "amplify_str/std",
     "collections/std",
     "confined/std",
     "confined_io/std",
@@ -66,12 +74,7 @@ derive = ["dep:amplify_derive"]
 indexmap = ["collections/indexmap", "confined/indexmap"]
 hashbrown = ["collections/hashbrown", "confined/hashbrown"]
 heapless = ["collections/heapless", "confined/heapless"]
-ascii = ["collections/ascii", "confined/ascii"]
-ascii-serde = ["serde", "confined/ascii-serde"]
-stringly_conversions = ["dep:stringly_conversions"]
-serde = ["dep:serde", "amplify_num/serde", "confined/serde"]
-
-[patch.crates-io]
-amplify_io = { path = "../amplify-io" }
-confined = { path = "../confined" }
-confined_io = { path = "../confined/io" }
+ascii = ["alloc", "collections/ascii", "confined/ascii"]
+ascii-serde = ["ascii", "serde", "confined/ascii-serde"]
+stringly_conversions = ["amplify_str/alloc"]
+serde = ["dep:serde", "amplify_num/serde", "amplify_str/serde", "confined/serde"]

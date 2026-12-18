@@ -17,8 +17,8 @@
 //! The umbrella crate for the Rust Amplify family.
 //!
 //! This crate re-exports [`collections`], [`confined`], [`amplify_num`],
-//! `amplify_io`, and `confined_io`, and provides a small set of shared wrapper
-//! traits, macros, and utilities.
+//! [`str`](mod@str) (`amplify_str`), `amplify_io`, and `confined_io`, and
+//! provides a small set of shared wrapper traits, macros, and utilities.
 
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -27,16 +27,18 @@
 pub extern crate alloc;
 #[cfg(test)]
 extern crate std;
+pub extern crate amplify_str as str;
 pub extern crate collections;
 
 pub use amplify_num as num;
 #[cfg(feature = "hex")]
 pub use amplify_num::hex;
+pub use amplify_str::{ascii, astr, stringly};
+#[cfg(feature = "serde")]
+pub use amplify_str::serde_str_helpers;
 pub use confined;
 pub use confined_io;
 pub use confined::array;
-#[cfg(feature = "ascii")]
-pub use confined::ascii;
 
 #[cfg(feature = "derive")]
 pub use amplify_derive::{Display, Error, From, Getters, Wrapper, WrapperMut};
@@ -44,19 +46,16 @@ pub use amplify_derive::{Display, Error, From, Getters, Wrapper, WrapperMut};
 #[cfg(feature = "proc_attr")]
 pub use amplify_syn as proc_attr;
 
-#[cfg(feature = "stringly_conversions")]
-pub use stringly_conversions;
-
 #[cfg(feature = "alloc")]
 pub use collections::{bmap, bset, deque, heap, list, s};
 #[cfg(feature = "std")]
 pub use collections::{map, set};
 #[cfg(feature = "alloc")]
 pub use confined::{
-    medium_blob, medium_deque, medium_heap, medium_list, medium_s, medium_vec, small_blob,
-    small_deque, small_heap, small_list, small_s, small_vec, tiny_blob, tiny_deque, tiny_heap,
-    tiny_list, tiny_s, tiny_vec, medium_bmap, medium_bset, small_bmap, small_bset, tiny_bmap,
-    tiny_bset,
+    confined_ascii, medium_ascii, medium_blob, medium_bmap, medium_bset, medium_deque, medium_heap,
+    medium_list, medium_s, medium_vec, small_ascii, small_blob, small_bmap, small_bset,
+    small_deque, small_heap, small_list, small_s, small_vec, tiny_ascii, tiny_blob, tiny_bmap,
+    tiny_bset, tiny_deque, tiny_heap, tiny_list, tiny_s, tiny_vec,
 };
 #[cfg(feature = "std")]
 pub use confined::{medium_map, medium_set, small_map, small_set, tiny_map, tiny_set};

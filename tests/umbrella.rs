@@ -23,10 +23,56 @@ fn serde_is_forwarded_to_confined() {
     assert_serialize::<amplify::confined::TinyVec<u8>>();
 }
 
-#[cfg(all(feature = "alloc", feature = "ascii"))]
 #[test]
-fn ascii_is_forwarded_to_confined() {
-    let _: Option<amplify::confined::TinyAscii> = None;
+fn str_and_ascii_no_std_primitives_are_reexported_unconditionally() {
+    use amplify::ascii::{AlphaNumUnderscore, AlphaUnderscore, AsciiStr, HexLower};
+
+    const HOST: AsciiStr<'static> = amplify::astr!("localhost");
+    const HEX: AsciiStr<'static, HexLower> = amplify::astr!("deadbeef", HexLower);
+    const IDENT: AsciiStr<'static, AlphaUnderscore, AlphaNumUnderscore> =
+        amplify::str::astr!("my_field_1", AlphaUnderscore, AlphaNumUnderscore);
+
+    assert_eq!(HOST, "localhost");
+    assert_eq!(HEX, "deadbeef");
+    assert_eq!(IDENT, "my_field_1");
+}
+
+#[cfg(feature = "alloc")]
+#[test]
+fn ascii_and_confined_ascii_work_via_amplify_facade() {
+    use amplify::ascii::{AlphaNumUnderscore, AlphaUnderscore, AsciiString, HexLower};
+    use amplify::confined::{NonEmptyAscii, TinyAscii};
+
+    let owned: AsciiString<HexLower> = amplify::ascii!("deadbeef", HexLower);
+    assert_eq!(owned, "deadbeef");
+
+    let bounded: TinyAscii<AlphaUnderscore, AlphaNumUnderscore> =
+        amplify::tiny_ascii!("my_field_1", AlphaUnderscore, AlphaNumUnderscore);
+    let non_empty: NonEmptyAscii<32, HexLower> = amplify::confined_ascii!("cafe", HexLower);
+    assert_eq!(bounded, "my_field_1");
+    assert_eq!(non_empty, "cafe");
+
+    let empty_owned: AsciiString<HexLower> = amplify::empty!();
+    let empty_bounded: TinyAscii<AlphaUnderscore, AlphaNumUnderscore> = amplify::empty!();
+    assert!(empty_owned.is_empty());
+    assert!(empty_bounded.is_empty());
+}
+
+#[cfg(all(feature = "alloc", feature = "serde"))]
+#[test]
+fn serde_str_helpers_and_confined_ascii_serde_roundtrip() {
+    use amplify::ascii::HexLower;
+    use amplify::confined::TinyAscii;
+    use amplify::serde_str_helpers::DeserBorrowStr;
+
+    let helper = DeserBorrowStr::from("deadbeef");
+    assert_eq!(&*helper, "deadbeef");
+
+    let value: TinyAscii<HexLower> = amplify::tiny_ascii!("deadbeef", HexLower);
+    let json = serde_json::to_string(&value).unwrap();
+    assert_eq!(json, "\"deadbeef\"");
+    let decoded: TinyAscii<HexLower> = serde_json::from_str(&json).unwrap();
+    assert_eq!(decoded, value);
 }
 
 #[cfg(all(feature = "alloc", feature = "std", feature = "indexmap"))]

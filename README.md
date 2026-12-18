@@ -16,8 +16,8 @@
 `amplify` is the facade and shared utility crate for the Rust Amplify family. It
 re-exports the family crates and keeps a small set of wrappers, derive targets,
 macros, and utilities used across them. It is not a zero-dependency crate: the
-facade depends on `collections-traits`, `amplify_num`, `amplify_io`, `confined`,
-and `confined_io`.
+facade depends on `collections-traits`, `amplify_num`, `amplify_str`,
+`amplify_io`, `confined`, and `confined_io`.
 
 - Rust edition: 2021
 - Minimum supported Rust version: 1.100
@@ -30,6 +30,7 @@ and `confined_io`.
 | --- | --- |
 | [`collections-traits`](https://crates.io/crates/collections-traits) | Generic collection traits and `ByteArray` / `FromSliceError` |
 | [`amplify_num`](https://crates.io/crates/amplify_num) | Bit-sized integers, big integers, and optional hexadecimal conversions |
+| [`amplify_str`](https://crates.io/crates/amplify_str) | Safe `#![no_std]` ASCII character sets, `AsciiStr` / `AsciiString`, `astr!` / `ascii!`, stringly conversions, and Serde helpers |
 | [`amplify_io`](https://crates.io/crates/amplify_io) | Byte counters, stream splitting (`SplitIo`), `IoError`, `CursorDeque`, and deque traits |
 | [`confined`](https://crates.io/crates/confined) | Bounded collections and fixed-length `Array` / `Bytes*` wrappers |
 | [`confined_io`](https://crates.io/crates/confined_io) | Byte-confined streaming readers, writers, and bidirectional streams |
@@ -60,11 +61,13 @@ assert_eq!(bytes.as_slice(), &[1, 2]);
 | Path | Contents |
 | --- | --- |
 | `amplify::array` | Re-export of `confined::array` (`Array`, `FromSliceError`, and `Bytes*`), also re-exported at the crate root |
+| `amplify::ascii` | Re-export of `amplify_ascii` (`AsciiCharset`, 25 charsets, `AsciiStr`, `astr!`, and `alloc`-gated `AsciiString` / `ascii!`) |
 | `amplify::collections` | Re-export of `collections-traits` (`Collection*`, `ByteArray`, `FromSliceError`) |
 | `amplify::confined` | Re-export of `confined` bounded collections and `Array` |
 | `amplify::confined_io` | Re-export of `confined_io` byte-confined streaming I/O (requires `std`) |
 | `amplify::error` | `MultiError` error type |
 | `amplify::io` | Combined re-export of `amplify_io` (`ReadCounter`, `WriteCounter`, `IoCounter`, `SplitIo`, `CursorDeque`, `IoError`, deque traits) and `confined_io` (`ConfinedReader`, `ConfinedWriter`, `ConfinedIo`, `amplify::io::confined`); standard I/O adapters require `std` |
+| `amplify::str` | Re-export of `amplify_str` (`ascii`, `stringly_conversions`, and optional `serde_str_helpers`) |
 | `amplify::strategy` | Generic implementation strategy helper `Holder` |
 | `amplify::traits` | `Wrapper`, `WrapperMut`, `ByteArray`, and `IntoMultiError` |
 | `amplify::wrapper` | `Wrapper` and `WrapperMut` traits, also re-exported at the root |
@@ -84,10 +87,10 @@ Default features are `std`, `derive`, and `hex`.
 | `proc_attr` | Re-export of `amplify_syn` helpers |
 | `hex` | Hexadecimal support in `amplify_num` and `confined` |
 | `serde` | Serde support forwarded to family crates |
-| `ascii` / `ascii-serde` | Optional confined ASCII types and their Serde support |
+| `ascii` / `ascii-serde` | Backwards-compatible aliases enabling `alloc` (+ `serde`) for `AsciiString` and confined ASCII types |
 | `indexmap`, `hashbrown`, `heapless` | Optional confined collection backends |
 | `rand` | Random byte-array generation forwarded to `confined/rand` |
-| `stringly_conversions` | Re-export of the optional `stringly_conversions` crate |
+| `stringly_conversions` | Enables `alloc`-backed `stringly_conversions` macros (`stringly_conversions` is always re-exported) |
 
 `serde` does not implicitly enable `std`; enable `alloc` when using Serde with
 allocation-backed values. `rand` users targeting WebAssembly must select the

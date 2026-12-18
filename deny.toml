@@ -5,9 +5,7 @@ all-features = true
 yanked = "deny"
 unmaintained = "all"
 unsound = "all"
-ignore = [
-    { id = "RUSTSEC-2024-0436", reason = "stringly_conversions 0.1.1 depends on paste 1.0" },
-]
+ignore = []
 
 [licenses]
 allow = [

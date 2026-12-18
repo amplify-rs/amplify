@@ -9,9 +9,17 @@ extern crate alloc;
 fn confined_constructors_are_available_by_path_and_macro_use() {
     let by_path = amplify::tiny_vec![1u8, 2];
     let by_macro_use = tiny_vec![3u8, 4];
+    let ascii_by_path = amplify::tiny_ascii!("alpha");
+    let ascii_by_macro_use = tiny_ascii!("deadbeef", amplify::ascii::HexLower);
+    let str_slice = astr!("const_slice");
+    let owned_ascii = ascii!("owned_ascii");
 
     assert_eq!(by_path.as_slice(), &[1, 2]);
     assert_eq!(by_macro_use.as_slice(), &[3, 4]);
+    assert_eq!(ascii_by_path, "alpha");
+    assert_eq!(ascii_by_macro_use, "deadbeef");
+    assert_eq!(str_slice, "const_slice");
+    assert_eq!(owned_ascii, "owned_ascii");
 }
 
 #[cfg(feature = "alloc")]

@@ -71,6 +71,12 @@ mod sealed {
 
     impl<C: CollectionBase + Default> Empty<EmptyCollection> for C {}
     impl<C: ItemLen + Default, const MAX_LEN: usize> Empty<EmptyConfined> for Confined<C, 0, MAX_LEN> {}
+    #[cfg(feature = "alloc")]
+    impl<C: crate::ascii::AsciiCharset, Rest: crate::ascii::AsciiCharset, const MAX_LEN: usize>
+        Empty<super::EmptyConfinedAscii>
+        for Confined<crate::ascii::AsciiString<C, Rest>, 0, MAX_LEN>
+    {
+    }
 }
 
 #[doc(hidden)]
@@ -150,6 +156,10 @@ pub enum EmptyCollection {}
 #[doc(hidden)]
 pub enum EmptyConfined {}
 
+#[cfg(feature = "alloc")]
+#[doc(hidden)]
+pub enum EmptyConfinedAscii {}
+
 #[doc(hidden)]
 #[diagnostic::on_unimplemented(
     message = "`empty!()` can only construct empty collection types, not `{Self}`",
@@ -167,6 +177,16 @@ impl<C: CollectionBase + Default> Empty<EmptyCollection> for C {
 }
 
 impl<C: ItemLen + Default, const MAX_LEN: usize> Empty<EmptyConfined> for Confined<C, 0, MAX_LEN> {
+    #[inline]
+    fn empty() -> Self {
+        Self::new()
+    }
+}
+
+#[cfg(feature = "alloc")]
+impl<C: crate::ascii::AsciiCharset, Rest: crate::ascii::AsciiCharset, const MAX_LEN: usize>
+    Empty<EmptyConfinedAscii> for Confined<crate::ascii::AsciiString<C, Rest>, 0, MAX_LEN>
+{
     #[inline]
     fn empty() -> Self {
         Self::new()
